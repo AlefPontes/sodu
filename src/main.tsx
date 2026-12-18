@@ -10,7 +10,7 @@ import {
 } from './domain/model';
 import type { Journey, Section } from './domain/model';
 import { Home, go } from './components/UI';
-import { Help, DataDialog } from './components/Data';
+import { DataDialog } from './components/Data';
 import { AIStage } from './components/AIStage';
 
 import { Comparison, Reports } from './components/Decision';
@@ -19,6 +19,7 @@ import '@fontsource-variable/lora';
 import './style.css';
 import Footer from './components/UI/Footer';
 import Header from './components/UI/Header';
+import HelpModal from './components/Modals/HelpModal';
 
 const key = 'sodu.jornada.v1';
 
@@ -129,7 +130,7 @@ function App() {
           “Meus dados” antes de sair.
         </div>
       )}
-      
+
       <main className={'wrap ' + (step >= 0 ? 'editor' : '')}>
         {step >= 0 ? (
           <AIStage key={step} step={step} j={j} confirm={confirm} />
@@ -149,7 +150,7 @@ function App() {
       <Footer saved={saved} />
 
       {modal === 'help' ? (
-        <Help close={close} />
+        <HelpModal closeModal={close} />
       ) : (
         modal && <DataDialog j={j} close={close} apply={apply} />
       )}

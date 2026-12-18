@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.local
+.env*
+.sites-runtime/
+workspace/execucoes/
+*.tsbuildinfo

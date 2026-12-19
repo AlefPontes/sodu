@@ -1,19 +1,23 @@
 import { useRef, useState } from 'react';
-import { Download, FileUp, Trash2, ShieldCheck } from 'lucide-react';
-import { titles, day, started, fresh } from '../domain/model';
-import type { Journey } from '../domain/model';
-import { download, panel } from '../domain/export';
-import { importData, readProject } from '../domain/import';
-import { Modal } from './UI';
+import { day, fresh, started, titles, type Journey } from '../../domain/model';
+import { importData, readProject } from '../../domain/import';
+import Modal from './Modal';
+import { download, panel } from '../../domain/export';
+import { Download, FileUp, ShieldCheck, Trash2 } from 'lucide-react';
 
-type Props = { j: Journey; close: () => void; apply: (j: Journey) => void };
+type Props = {
+  j: Journey;
+  closeModal: () => void;
+  apply: (j: Journey) => void;
+};
 
-export function DataDialog({ j, close, apply }: Props) {
+const DataModal = ({ j, closeModal, apply }: Props) => {
   const [message, setMessage] = useState('');
   const [result, setResult] = useState<ReturnType<typeof importData>>();
   const [reset, setReset] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const empty = !titles.some((_, i) => started(j, i));
+
   const receive = (raw: string) => {
     setMessage('');
     try {
@@ -26,20 +30,22 @@ export function DataDialog({ j, close, apply }: Props) {
       );
     }
   };
-  async function load(f: File) {
+
+  async function load(file: File) {
     try {
-      if (f.size > 2000000) throw Error('Use um arquivo de até 2 MB.');
+      if (file.size > 2000000) throw Error('Use um arquivo de até 2 MB.');
       receive(
-        /\.zip$/i.test(f.name)
-          ? readProject(new Uint8Array(await f.arrayBuffer()))
-          : await f.text(),
+        /\.zip$/i.test(file.name)
+          ? readProject(new Uint8Array(await file.arrayBuffer()))
+          : await file.text(),
       );
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'Arquivo inválido.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Arquivo inválido.');
     }
   }
+
   return (
-    <Modal title="Meus dados" close={close}>
+    <Modal title="Meus dados" closeModal={closeModal}>
       {reset ? (
         <div>
           <h3>Apagar sua jornada?</h3>
@@ -188,4 +194,6 @@ export function DataDialog({ j, close, apply }: Props) {
       )}
     </Modal>
   );
-}
+};
+
+export default DataModal;

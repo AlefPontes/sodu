@@ -10,7 +10,6 @@ import {
 } from './domain/model';
 import type { Journey, Section } from './domain/model';
 import { Home, go } from './components/UI';
-import { DataDialog } from './components/Data';
 import { AIStage } from './components/AIStage';
 
 import { Comparison, Reports } from './components/Decision';
@@ -20,6 +19,7 @@ import './style.css';
 import Footer from './components/UI/Footer';
 import Header from './components/UI/Header';
 import HelpModal from './components/Modals/HelpModal';
+import DataModal from './components/Modals/DataModal';
 
 const key = 'sodu.jornada.v1';
 
@@ -48,8 +48,11 @@ function App() {
   const [modal, setOpenModal] = useState<null | 'data' | 'help'>(null);
   const [saved, setSaved] = useState(!initial.error);
   const [notice, notify] = useState('');
+
   const step = /^etapa\/[1-6]$/.test(page) ? Number(page.slice(-1)) - 1 : -1;
+
   const close = () => setOpenModal(null);
+  
   useEffect(() => {
     function change() {
       setPage(route());
@@ -152,7 +155,7 @@ function App() {
       {modal === 'help' ? (
         <HelpModal closeModal={close} />
       ) : (
-        modal && <DataDialog j={j} close={close} apply={apply} />
+        modal && <DataModal j={j} closeModal={close} apply={apply} />
       )}
       {notice && (
         <div role="status" className="toast">

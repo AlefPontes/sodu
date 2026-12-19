@@ -5,7 +5,6 @@ import {
   modes,
   criteria,
   describe,
-  titles,
   courseName,
   started,
   pad,
@@ -14,8 +13,10 @@ import {
 import type { Journey, EditorProps, Campus } from '../domain/model'
 import { estimate, evaluate, percentages, routeLabel, ties, sensitivity } from '../domain/logic'
 import { download, report } from '../domain/export'
-import { Field, Need, go, Icon, useCampus } from './UI'
+import { Field, Need, go, useCampus } from './UI'
 import { Calendar } from './Planning'
+import { JOURNEY_STEPS } from './UI/Steps/journeySteps'
+import StepIcon from './UI/Steps/StepIcon'
 
 function Results({ j }: { j: Journey }) {
   const rows = evaluate(j)
@@ -342,7 +343,7 @@ export function Comparison({ j }: { j: Journey }) {
                 {fields.map(([name, fn, i]) => (
                   <tr key={name}>
                     <th>
-                      <a href={'#etapa/' + (i + 1)}>{name}</a>
+                      <a href={JOURNEY_STEPS[i].href}>{name}</a>
                     </th>
                     {list.map((a) => (
                       <td key={a.id}>{fn(a) || '—'}</td>
@@ -370,9 +371,10 @@ export function Comparison({ j }: { j: Journey }) {
   )
 }
 export function Reports({ j }: { j: Journey }) {
-  const available = titles.map((_, i) => i).filter((i) => started(j, i))
+  const available = JOURNEY_STEPS.map((_, i) => i).filter((i) => started(j, i))
   const [id, set] = useState<number>(-1)
-  const active = available.includes(id) ? id : j.done.includes(5) ? 5 : available[0]
+  const last = JOURNEY_STEPS.length - 1
+  const active = available.includes(id) ? id : j.done.includes(last) ? last : available[0]
   const save = () =>
     download('SODU-' + day() + '.md', available.map((i) => report(j, i)).join('\n\n---\n\n'))
   return (
@@ -403,8 +405,8 @@ export function Reports({ j }: { j: Journey }) {
           <aside>
             {available.map((i) => (
               <button key={i} onClick={() => set(i)} aria-pressed={active === i}>
-                <Icon i={i} />
-                {titles[i]}
+                <StepIcon journeyStep={JOURNEY_STEPS[i]} />
+                {JOURNEY_STEPS[i].title}
               </button>
             ))}
           </aside>

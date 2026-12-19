@@ -12,7 +12,8 @@ import {
 import type { Cost, EditorProps, Journey, Route } from '../domain/model'
 import { estimate, baseline, competitiveness, timeline } from '../domain/logic'
 import { Budget } from './Explore'
-import { Field, Modal, Need, Remove, useCampus } from './UI'
+import { Field, Need, Remove, useCampus } from './UI'
+import Modal from './Modals/Modal'
 
 export function Costs(props: EditorProps) {
   const { j, update } = props
@@ -284,7 +285,7 @@ export function Admissions(props: EditorProps) {
         placeholder="Documentos, condições de lista de espera e prazos a conferir no edital vigente."
       />
       {d && (
-        <Modal title="Editar processo" close={() => setDraft(undefined)}>
+        <Modal title="Editar processo" closeModal={() => setDraft(undefined)}>
           <form
             onSubmit={(e) => {
               e.preventDefault()

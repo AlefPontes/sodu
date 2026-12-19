@@ -1,7 +1,6 @@
 import { useMemo, useState, useRef } from 'react';
 import {
   Check,
-  ChevronRight,
   ClipboardCheck,
   Copy as CopyIcon,
   FileUp,
@@ -22,18 +21,19 @@ import {
   day,
   hasAnswer,
   incomplete,
-  pad,
   started,
-  titles,
   describe,
 } from '../domain/model';
 import type { Journey, Update } from '../domain/model';
 import { importData } from '../domain/import';
 import { estimate } from '../domain/logic';
-import { Icon, Modal, Need, go } from './UI';
+import { Need, go } from './UI';
 import { Explore, ProfileForm } from './Explore';
 import { Admissions, Costs } from './Planning';
 import { Decision } from './Decision';
+import StageTitle from './UI/Steps/StageTitle';
+import { JOURNEY_STEPS } from './UI/Steps/journeySteps';
+import Modal from './Modals/Modal';
 
 const templates = import.meta.glob('../prompts/*.md', {
   query: '?raw',
@@ -57,29 +57,10 @@ function summary(j: Journey, i: number) {
       .join(' · '),
     n === 1 ? '1 curso' : n + ' cursos',
     m === 1 ? '1 opção de campus' : m + ' opções de campus',
-    'Custos e rotina',
+    JOURNEY_STEPS[3].title,
     r === 1 ? '1 processo seletivo' : r + ' processos seletivos',
     'Análise da decisão',
   ][i];
-}
-
-function StageTitle({ step }: { step: number }) {
-  return (
-    <>
-      <div className="crumb">
-        <a href="#jornada">Minha jornada</a>
-        <ChevronRight size={15} />
-        Etapa {pad(step + 1)} de 06
-      </div>
-      <div className="intro split">
-        <div className="flex items-center gap-4">
-          <Icon i={step} />
-          <h1>{titles[step]}</h1>
-        </div>
-      </div>
-      <p className="subtitle">{guides[step].aim}</p>
-    </>
-  );
 }
 
 function Copy({
@@ -109,7 +90,7 @@ function Copy({
         {ok ? 'Copiado' : label}
       </button>
       {manual && (
-        <Modal close={() => show(false)} title="Copie o texto selecionado">
+        <Modal closeModal={() => show(false)} title="Copie o texto selecionado">
           <p className="mb-4">
             Use Ctrl+C no computador ou a opção Copiar no celular.
           </p>
@@ -138,7 +119,7 @@ function Instructions({ step, j }: { step: number; j: Journey }) {
   const prompt = useMemo(
     () =>
       makePrompt(
-        templates['../prompts/' + (step + 1) + '.md'],
+        templates['../prompts/' + JOURNEY_STEPS[step].order + '.md'],
         j,
         step,
         include,
@@ -173,7 +154,7 @@ function Instructions({ step, j }: { step: number; j: Journey }) {
             <ClipboardCheck size={16} />
             {include
               ? 'Inclui os dados de ' +
-                context.map((k) => titles[k]).join(', ') +
+                context.map((k) => JOURNEY_STEPS[k].title).join(', ') +
                 '.'
               : 'Sem dados da jornada.'}
           </p>
@@ -190,7 +171,7 @@ function Instructions({ step, j }: { step: number; j: Journey }) {
         </p>
       </div>
       {show && (
-        <Modal title="Revisar prompt" close={() => setShow(false)}>
+        <Modal title="Revisar prompt" closeModal={() => setShow(false)}>
           <div className="stack">
             {context.length > 0 && (
               <label className="checkline">
@@ -199,7 +180,8 @@ function Instructions({ step, j }: { step: number; j: Journey }) {
                   checked={include}
                   onChange={(e) => setInclude(e.target.checked)}
                 />
-                Incluir os dados de {context.map((k) => titles[k]).join(', ')}
+                Incluir os dados de{' '}
+                {context.map((k) => JOURNEY_STEPS[k].title).join(', ')}
               </label>
             )}
             <p>
@@ -325,7 +307,7 @@ function Review({
           <Check size={18} />
           {needsSave
             ? 'Salvar alterações'
-            : step === 5
+            : JOURNEY_STEPS[step].id === 'decision'
               ? 'Confirmar decisão'
               : 'Confirmar e continuar'}
         </button>
@@ -345,7 +327,7 @@ function Saved({
   edit: () => void;
   restart: () => void;
 }) {
-  const next = titles.findIndex((_, i) => !j.done.includes(i));
+  const next = JOURNEY_STEPS.findIndex((_, i) => !j.done.includes(i));
   const rows = [
     [j.profile.original],
     j.courses.map((c) =>
@@ -423,9 +405,12 @@ export function AIStage({ j, step, confirm }: Props) {
   const [error, setError] = useState('');
   const [example, showExample] = useState(false);
   const [loading, load] = useState(false);
+
   const input = useRef<HTMLInputElement>(null);
+
   const ready = useMemo(() => {
     if (!paste.trim()) return {};
+
     try {
       const result = importData(paste, j, step);
       if (!hasAnswer(result.j, step))
@@ -440,10 +425,12 @@ export function AIStage({ j, step, confirm }: Props) {
       };
     }
   }, [paste, j, step]);
+
   function change(value: string) {
     setError('');
     setPaste(value);
   }
+
   async function read(f?: File) {
     if (!f) return;
     if (f.size > 2000000 || !/\.(md|markdown|yaml|yml|txt)$/i.test(f.name)) {
@@ -459,21 +446,24 @@ export function AIStage({ j, step, confirm }: Props) {
       load(false);
     }
   }
+
   function switchTo(m: typeof mode, source?: Journey) {
     setDraft(source);
     setMode(m);
     window.scrollTo(0, 0);
   }
+
   if (step >= 3 && !j.campuses.length)
     return (
       <>
-        <StageTitle step={step} />
+        <StageTitle journeyStep={JOURNEY_STEPS[step]} />
         <Need />
       </>
     );
+
   return (
     <>
-      <StageTitle step={step} />
+      <StageTitle journeyStep={JOURNEY_STEPS[step]} />
       {mode === 'saved' && saved ? (
         <Saved
           j={j}
@@ -592,7 +582,10 @@ export function AIStage({ j, step, confirm }: Props) {
             </section>
           </div>
           {example && (
-            <Modal title="O que colar no SODU" close={() => showExample(false)}>
+            <Modal
+              title="O que colar no SODU"
+              closeModal={() => showExample(false)}
+            >
               <div className="stack">
                 <p>{guides[step].paste}</p>
                 <div>

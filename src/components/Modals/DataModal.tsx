@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
-import { day, fresh, started, titles, type Journey } from '../../domain/model';
+import { day, fresh, started, type Journey } from '../../domain/model';
 import { importData, readProject } from '../../domain/import';
 import Modal from './Modal';
 import { download, panel } from '../../domain/export';
 import { Download, FileUp, ShieldCheck, Trash2 } from 'lucide-react';
+import { JOURNEY_STEPS } from '../UI/Steps/journeySteps';
 
 type Props = {
   j: Journey;
@@ -16,7 +17,7 @@ const DataModal = ({ j, closeModal, apply }: Props) => {
   const [result, setResult] = useState<ReturnType<typeof importData>>();
   const [reset, setReset] = useState(false);
   const file = useRef<HTMLInputElement>(null);
-  const empty = !titles.some((_, i) => started(j, i));
+  const empty = !JOURNEY_STEPS.some((_, i) => started(j, i));
 
   const receive = (raw: string) => {
     setMessage('');
@@ -71,12 +72,15 @@ const DataModal = ({ j, closeModal, apply }: Props) => {
               : 'As etapas identificadas serão atualizadas. Registros com os mesmos códigos podem ser substituídos.'}
           </p>
           {result.sections.length > 0 && (
-            <b>{result.sections.map((i) => titles[i]).join(' · ')}</b>
+            <b>
+              {result.sections.map((i) => JOURNEY_STEPS[i].title).join(' · ')}
+            </b>
           )}
           <div className="callout">
             <b>Após importar</b>
             <p>
-              {result.j.done.length} de 6 etapas concluídas ·{' '}
+              {result.j.done.length} de {JOURNEY_STEPS.length} etapas concluídas
+              ·{' '}
               {result.j.courses.length} cursos · {result.j.campuses.length}{' '}
               opções
             </p>

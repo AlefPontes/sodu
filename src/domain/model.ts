@@ -1,13 +1,7 @@
 import { z } from 'zod';
+import { JOURNEY_STEPS } from '../components/UI/Steps/journeySteps.ts';
 
-export const titles = [
-  'Perfil pessoal',
-  'Cursos e carreiras',
-  'Universidades',
-  'Custos e rotina',
-  'Estratégia de ingresso',
-  'Decisão final',
-];
+export const titles = JOURNEY_STEPS.map((step) => step.title);
 
 export interface Module {
   title: string;
